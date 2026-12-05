@@ -54,4 +54,12 @@ fun main()
   assert-eq("cmp: has 11",    m10.has(11, ?cmp = mod10),    True)
   assert-eq("cmp: lookup 9",  m10.lookup(9, ?cmp = mod10),  Nothing)
 
+  // frequency: counts per key, empty list, and a custom comparison
+  assert-eq("frequency: empty", ([] : list<int>).frequency, (empty : map<int, int>))
+  assert-eq("frequency: list",  [1, 2, 1, 3, 1].frequency.list,
+    [(1, 3), (2, 1), (3, 1)])
+  assert-eq("frequency: cmp",
+    [1, 11, 2].frequency(?cmp = mod10).list,
+    [(11, 2), (2, 1)])
+
   println("all property tests passed")

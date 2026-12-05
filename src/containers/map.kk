@@ -38,6 +38,18 @@ pub fun l/cmp(
 pub fun of-list/map(kvs : list<(k, v)>, ?cmp : (k, k) -> e order) : e map<k, v>
     kvs.set.Map
 
+// Build a map from a list of keys to the number of times each key occurs.
+//
+// ```koka
+// fun example()
+//   ([] : list<int>).frequency.println // prints: map([])
+//   [1, 2, 1, 3, 1].frequency.println  // prints: map([(1,3),(2,1),(3,1)])
+//   ["b", "a", "b"].frequency.println  // prints: map([("a",1),("b",2)])
+// ```
+pub fun list/frequency(xs : list<k>, ?cmp : (k, k) -> e order) : e map<k, int>
+    xs.foldl(empty) fn(z, x)
+        z.upsert(x, _.maybe(1, _ + 1))
+
 // Build a map from a list of key/value pairs with a combining function.
 //
 // ```koka
