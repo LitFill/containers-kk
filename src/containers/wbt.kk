@@ -172,6 +172,15 @@ pub fun member(x : b, tree : tree<a>, ?cmp : (b, a) -> e order) : e bool
             Gt -> x.member(r)
             Eq -> True
 
+// lookup: the element that compares `Eq` to `x`, or `Nothing`. O(log n).
+pub fun lookup(x : b, tree : tree<a>, ?cmp : (b, a) -> e order) : e maybe<a>
+    match tree
+        Leaf -> Nothing
+        Node(y, l, r) -> match cmp(x, y)
+            Lt -> x.lookup(l)
+            Gt -> x.lookup(r)
+            Eq -> Just(y)
+
 pub fun insert(x: a, tree: tree<a>, ?cmp: (a, a) -> e order, ?params): e tree<a>
     match tree
         Leaf -> node(x)

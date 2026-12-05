@@ -281,7 +281,7 @@ pub fun upsert(
 // `Just(value)`, or `Nothing` if the key isn't in the map. See `@index` for
 // `map[key]` syntax.
 pub fun lookup(m : map<k, v>, key : k, ?cmp : (k, k) -> e order) : e maybe<v>
-    m.list.lookup(_ == key)
+    m.set.lookup(key, ?cmp = fn(k1, (k2, _)) cmp(k1, k2)).map(_.snd)
 
 pub fun @index(m : map<k, v>, key : k, ?cmp : (k, k) -> e order) : e maybe<v>
     m.lookup(key)

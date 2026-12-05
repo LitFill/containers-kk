@@ -141,6 +141,10 @@ pub fun member(s : set<a>, x : b, ?cmp : (b, a) -> e order) : e bool
 pub fun has(s : set<a>, x : b, ?cmp : (b, a) -> e order) : e bool
     member(s, x)
 
+// Find the element that compares `Eq` to `x`, or `Nothing`. O(log n).
+pub fun lookup(s : set<a>, x : b, ?cmp : (b, a) -> e order) : e maybe<a>
+    x.lookup(s.tree)
+
 // Pop an element from the set. Returns `Nothing` if the element is not a member
 // of the set. Otherwise returns `Just` the set with the element removed.
 //
