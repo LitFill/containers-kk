@@ -184,6 +184,25 @@ pub fun map/take-smallest(
 ) : e list<(k, v)>
     m.list.sort-by(_.tuple2/snd).take(n)
 
+// Invert a map: every value becomes a key, and the list of keys that had that
+// value becomes its value. Each list appears in the reversed key order of `list`.
+// O(n log n) time.
+//
+// ```koka
+// fun example()
+//   [(1, "a"), (2, "b"), (3, "a")].of-list/map.invert.println
+//   // ^ prints: map([("a",[3,1]),("b",[2])])
+// ```
+pub fun map/invert(
+    m    : map<k, v>,
+    ?cmp : (v, v) -> e order
+) : e map<v, list<k>>
+    fun go(xs, n) match xs
+        Nil -> n
+        Cons((k, v), xx) ->
+            go(xx, n.upsert(v, _.maybe([k], Cons(k, _))))
+    go(m.list, empty)
+
 // Default Show instance for map. Requires show for the keys and values.
 pub fun show(
     m       : map<k, v>,

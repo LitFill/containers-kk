@@ -100,4 +100,10 @@ fun main()
   assert-eq("take-largest: 0", mt.take-largest(0), ([] : list<(int, string)>))
   assert-eq("take-largest: > size", mt.take-largest(9).length, 3)
 
+  // invert: value -> list of keys, each list in reversed key order
+  val mi : map<int, string> = [(1, "a"), (2, "b"), (3, "a")].of-list/map
+  assert-eq("invert", mi.invert.list, [("a", [3, 1]), ("b", [2])])
+  assert-eq("invert: empty",
+    (empty : map<int, string>).invert.list, ([] : list<(string, list<int>)>))
+
   println("all property tests passed")
