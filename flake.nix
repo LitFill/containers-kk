@@ -37,7 +37,9 @@
       # editors and the Koka language server read.
       kokaJson =
         pkgs:
-        ''{"include_dirs":[${builtins.concatStringsSep "," (map (d: "\"${d}\"") (kokaLibsFor pkgs))}]}'';
+        ''{"include_dirs":[${
+          builtins.concatStringsSep "," (map (d: "\"${d}\"") (kokaLibsFor (pkgs ++ [ "src" ])))
+        }]}'';
 
       srcFor =
         pkgs:
