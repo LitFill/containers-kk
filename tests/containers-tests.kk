@@ -1,5 +1,6 @@
 module tests/containers-tests
 
+import containers/list
 import containers/map
 import containers/set
 
@@ -61,5 +62,42 @@ fun main()
   assert-eq("frequency: cmp",
     [1, 11, 2].frequency(?cmp = mod10).list,
     [(11, 2), (2, 1)])
+
+  // tally: insert at 1, then increment; `?cmp` decides the match
+  assert-eq("tally: new", (empty : map<int, int>).tally(6).list, [(6, 1)])
+  assert-eq("tally: inc", (empty : map<int, int>).tally(6).tally(6).list, [(6, 2)])
+  assert-eq("tally: cmp",
+    (empty : map<int, int>).tally(1).tally(11, ?cmp = mod10).list,
+    [(11, 2)])
+
+  // sort-by-value: ordered by value; ties keep the key order of `list`
+  val mv : map<int, string> = [(1, "b"), (2, "a"), (3, "c")].of-list/map
+  assert-eq("sort-by-value", mv.sort-by-value, [(2, "a"), (1, "b"), (3, "c")])
+  assert-eq("sort-by-value: empty",
+    (empty : map<int, int>).sort-by-value, ([] : list<(int, int)>))
+  assert-eq("sort-by-value: ties",
+    [(1, 0), (2, 0), (3, 1)].of-list/map.sort-by-value,
+    [(1, 0), (2, 0), (3, 1)])
+
+  // list sort: ascending, stable, and by a key function
+  assert-eq("sort: empty", ([] : list<int>).sort, ([] : list<int>))
+  assert-eq("sort: sorted", [3, 1, 2].sort, [1, 2, 3])
+  assert-eq("sort: dups", [2, 1, 2, 1].sort, [1, 1, 2, 2])
+  assert-eq("sort: cmp", [10, 2, 1].sort(?cmp = mod10), [10, 1, 2])
+  assert-eq("sort-by: length",
+    [[3], [1, 1], [2]].sort-by(fn(xs : list<int>) xs.length),
+    [[3], [2], [1, 1]])
+  assert-eq("sort-by: stable",
+    [(1, "b"), (2, "a"), (3, "a")].sort-by(fn(p : (int, string)) p.snd),
+    [(2, "a"), (3, "a"), (1, "b")])
+
+  // take-largest / take-smallest: default n = 1, explicit n, and n <= 0
+  val mt : map<int, string> = [(1, "b"), (2, "a"), (3, "c")].of-list/map
+  assert-eq("take-largest: default", mt.take-largest, [(3, "c")])
+  assert-eq("take-largest: 2",      mt.take-largest(2), [(3, "c"), (1, "b")])
+  assert-eq("take-smallest: default", mt.take-smallest, [(2, "a")])
+  assert-eq("take-smallest: 2",       mt.take-smallest(2), [(2, "a"), (1, "b")])
+  assert-eq("take-largest: 0", mt.take-largest(0), ([] : list<(int, string)>))
+  assert-eq("take-largest: > size", mt.take-largest(9).length, 3)
 
   println("all property tests passed")

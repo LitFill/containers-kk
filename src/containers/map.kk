@@ -1,5 +1,6 @@
 module map
 
+import list
 import set
 
 // A Map from keys `:k` to values `:v`.
@@ -47,8 +48,7 @@ pub fun of-list/map(kvs : list<(k, v)>, ?cmp : (k, k) -> e order) : e map<k, v>
 //   ["b", "a", "b"].frequency.println  // prints: map([("a",1),("b",2)])
 // ```
 pub fun list/frequency(xs : list<k>, ?cmp : (k, k) -> e order) : e map<k, int>
-    xs.foldl(empty) fn(z, x)
-        z.upsert(x, _.maybe(1, _ + 1))
+    xs.foldl(empty, tally)
 
 // Build a map from a list of key/value pairs with a combining function.
 //
@@ -135,6 +135,54 @@ pub fun set/map-optionally(
 // Convert the map to a list of key/value pairs.
 pub fun list(m : map<k, v>) : list<(k, v)>
     m.set.list
+
+// Convert the map to a list of key/value pairs sorted by value. Pairs with
+// equal values keep the key order of `list`, so the sort is stable.
+//
+// ```koka
+// fun example()
+//   [(1, "b"), (2, "a"), (3, "c")].of-list/map.sort-by-value.println
+//   // ^ prints: [(2,"a"),(1,"b"),(3,"c")]
+// ```
+pub fun map/sort-by-value(
+    m    : map<k, v>,
+    ?cmp : (v, v) -> e order
+) : e list<(k, v)>
+    m.list.sort-by(_.tuple2/snd)
+
+// Take the `n` pairs with the largest values, largest first. Pairs with equal
+// values keep the key order of `list`. O(n log n).
+//
+// ```koka
+// fun example()
+//   [(1, "b"), (2, "a"), (3, "c")].of-list/map.take-largest.println
+//   // ^ prints: [(3,"c")]
+//   [(1, "b"), (2, "a"), (3, "c")].of-list/map.take-largest(2).println
+//   // ^ prints: [(3,"c"),(1,"b")]
+// ```
+pub fun map/take-largest(
+    m    : map<k, v>,
+    n    : int = 1,
+    ?cmp : (v, v) -> e order
+) : e list<(k, v)>
+    m.list.sort-by(_.tuple2/snd, ?cmp = cmp.flip).take(n)
+
+// Take the `n` pairs with the smallest values, smallest first. Pairs with
+// equal values keep the key order of `list`. O(n log n).
+//
+// ```koka
+// fun example()
+//   [(1, "b"), (2, "a"), (3, "c")].of-list/map.take-smallest.println
+//   // ^ prints: [(2,"a")]
+//   [(1, "b"), (2, "a"), (3, "c")].of-list/map.take-smallest(2).println
+//   // ^ prints: [(2,"a"),(1,"b")]
+// ```
+pub fun map/take-smallest(
+    m    : map<k, v>,
+    n    : int = 1,
+    ?cmp : (v, v) -> e order
+) : e list<(k, v)>
+    m.list.sort-by(_.tuple2/snd).take(n)
 
 // Default Show instance for map. Requires show for the keys and values.
 pub fun show(
@@ -288,6 +336,17 @@ pub fun upsert(
     ?cmp : (k, k) -> e order
 ) : e map<k, v>
     m.insert(key, m.lookup(key).f)
+
+// Count one occurrence of `key`: insert it with `1` if it is not in the map,
+// or increment its value by one. `list/frequency` is a fold of this.
+//
+// ```koka
+// fun example()
+//     (empty : map<int, int>).tally(6).println                // prints: map([(6,1)])
+//     (empty : map<int, int>).insert(6, 1).tally(6).println   // prints: map([(6,2)])
+// ```
+pub fun map/tally(m : map<k, int>, key : k, ?cmp : (k, k) -> e order) : e map<k, int>
+    m.upsert(key, _.maybe(1, _ + 1))
 
 // Look up the value at a key in the map. Returns the corresponding value as
 // `Just(value)`, or `Nothing` if the key isn't in the map. See `@index` for
@@ -1082,3 +1141,7 @@ pub fun show-tree(m : map<k, v>, ?k/show : k -> e string, ?v/show : v -> e strin
 // Test if the internal map structure is valid.
 pub fun is-valid(m : map<k, v>) : bool
     m.set.is-valid
+
+// Flip a two-argument function: `flip(f)(b, a) = f(a, b)`.
+fun flip(f : (a, b) -> e c) : ((b, a) -> e c)
+    fn(b, a) f(a, b)
